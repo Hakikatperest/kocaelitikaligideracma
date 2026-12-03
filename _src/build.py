@@ -13,6 +13,7 @@ Yapı (kullanıcı kararı 2026-10-05): 7 ilçe × 4 hizmet (2026-10-15: 5. hizm
   /hizmet-bolgeleri/ /iletisim/ /gizlilik-politikasi/ /404.html
 """
 import os, re, json, hashlib, html, shutil, datetime
+from w4_imza import imza_ic as _w4_ic, imza_tam as _w4_tam  # Web4Medya imzası tek kaynak
 from urllib.parse import quote
 from PIL import Image
 import data as D
@@ -227,9 +228,7 @@ def kirinti(parcalar):
             {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": ld})
 
 def w4_imza():
-    return ('<div class="w4"><div class="w4-bag"><span class="w4-etiket">Web Tasarım:</span>'
-            '<a class="w4-ad" href="https://www.web4medya.com/" target="_blank" rel="noopener">'
-            'Web<span class="w4-d">4</span>Medya</a></div></div>')
+    return '<div class="w4">' + _w4_ic('', False) + '</div>'
 
 def alt():
     hiz = "".join(f'<li><a href="{ic(hiz_yolu(h))}">{e(h["ad"])}</a></li>' for h in D.HIZMETLER)
