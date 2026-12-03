@@ -26,6 +26,9 @@ SITE = {
 # Google Ads — boşken etiket basılmaz, tıklama dinleyicisi hiçbir şey göndermez.
 ADS = {"etiket": "AW-18498023870", "tel": "8uxFCKKJuZQdEL7jxfRE", "wa": ""}
 
+# Web4Medya reklam tıklaması takip paneli (/ads-takip, site id 16) — boşken kod basılmaz.
+W4T_ANAHTAR = "w4-kufftaikvzumnrwi"
+
 # ✅ ONAYLI — kullanıcı 2026-10-05'te seçti ("Teyitli") + aynı gün verdiği tanıtım metninden:
 ONAYLI = ["7/24 hizmet", "ortalama 30 dakikada ulaşım", "kırmadan kameralı tespit", "fiyat işe başlamadan söylenir",
           "sorun giderilmeden ücret alınmaz, ödeme iş bitince", "yılların tecrübesi", "Başiskele ofisi ziyaret edilebilir",

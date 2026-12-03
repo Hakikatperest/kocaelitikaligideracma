@@ -148,6 +148,12 @@ def ads_head():
             "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
             f"gtag('js',new Date());gtag('config','{a['etiket']}');window.W4_ADS={ayar};</script>\n")
 
+def w4t_kod():
+    """Reklam tıklaması takip kodu (Web4Medya /ads-takip paneli). Anahtar boşsa basılmaz."""
+    k = getattr(D, "W4T_ANAHTAR", "")
+    if not k: return ""
+    return f'<script async src="https://www.web4medya.com/w4t.js" data-key="{k}"></script>\n'
+
 def head(baslik, aciklama, yol, sema=None, robots="index,follow", og="images/og-kocaeli-tikali-gider-acma.jpg", tarih=None):
     """tarih verilirse (mahalle sayfaları) yayın = güncelleme = o SABİT an; yoksa tazelik damgası."""
     YAYIN, GUNCEL = (tarih, tarih) if tarih else (globals()["YAYIN"], globals()["GUNCEL"])
@@ -160,7 +166,7 @@ def head(baslik, aciklama, yol, sema=None, robots="index,follow", og="images/og-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{ads_head()}<title>{e(baslik)}</title>
+{ads_head()}{w4t_kod()}<title>{e(baslik)}</title>
 <meta name="description" content="{e(aciklama)}">
 <meta name="robots" content="{robots}">
 <link rel="canonical" href="{kanonik}">
