@@ -26,7 +26,7 @@ S = D.SITE
 ALAN = S["alan"]
 ILCE = {i["slug"]: i for i in D.ILCELER}
 HIZ = {h["slug"]: h for h in D.HIZMETLER}
-ONEK = ""   # sayfa derinliğine göre göreli yol öneki
+ONEK = "/"  # kök-göreli yol öneki (2026-12-22: üst-göreli ../ linkler kaldırıldı — Google URL rehberi)
 HERO_KOYU = S.get("hero_tema", "koyu") == "koyu"
 HK = "koyu" if HERO_KOYU else "hero-acik"   # hero tema sınıfı
 BUGUN = datetime.date.today().isoformat()
@@ -39,7 +39,7 @@ YAYIN = (AN - datetime.timedelta(days=30)).isoformat()
 
 # ── yardımcılar ─────────────────────────────────────────────────────────────
 def e(t): return html.escape(str(t), quote=True)
-def ic(yol=""): return (ONEK + yol) if (ONEK + yol) else "./"
+def ic(yol=""): return ONEK + yol
 def kucuk(s): return s.replace("I", "ı").replace("İ", "i").lower()
 def ek(i, hal="loc"): return i["ad"] + D.ILCE_EK[i["slug"]][{"loc": 0, "dat": 1, "gen": 2, "abl": 3}[hal]]
 def tohum(*p): return int(hashlib.md5("|".join(p).encode()).hexdigest()[:8], 16)
@@ -58,6 +58,30 @@ def ve_liste(l): return ", ".join(l[:-1]) + " ve " + l[-1] if len(l) > 1 else l[
 ALFABE = "abcçdefgğhıijklmnoöprsştuüvyz"
 def tr_sira(i): return [ALFABE.index(c) if c in ALFABE else 99 for c in kucuk(i["ad"])]
 ILCE_SIRALI = sorted(D.ILCELER, key=tr_sira)
+
+def sigdir(*adaylar):
+    """Meta description: adaylardan 160 karaktere sığan İLK metni döndür (uzundan kısaya sırala).
+    Kural (2026-12-22 SEO denetimi): düz cümle, ≤160 karakter, sayfanın hedef kelimesi en az 2 kez."""
+    for a in adaylar:
+        if len(a) <= 160: return a
+    raise ValueError("description 160 karaktere sığmadı: " + adaylar[-1])
+
+# ilçe × hizmet description'ı: (hedef kelime, kısa özet, kapanıştaki kelime) — {ad} ilçe adı
+META_ILCE_HIZMET = {
+ "tikali-gider-acma":        ("{ad} tıkalı gider açma", "lavabo, evye, duş ve küvet giderini kırmadan, makineyle açıyoruz", "{ad} tıkalı gider açma servisi"),
+ "tuvalet-tikanikligi-acma": ("{ad} tuvalet tıkanıklığı açma", "klozet ve alaturka tuvaleti kırmadan, sökmeden açıyoruz", "{ad} tuvalet tıkanıklığı açma servisi"),
+ "rogar-temizleme":          ("{ad} rögar temizleme", "taşan rögarı açıyor, hattı yüksek basınçlı suyla yıkıyoruz", "{ad} rögar temizleme ve rögar açma servisi"),
+ "kamerali-goruntuleme":     ("{ad} kameralı gider görüntüleme", "tıkanıklığın yerini ve borunun durumunu kırmadan görüyoruz", "{ad} kameralı gider görüntüleme"),
+ "su-kacagi-tespiti":        ("{ad} su kaçağı tespiti", "duvar ya da zemindeki kaçağı kırmadan, görüntülü cihazla bulup tamir ediyoruz", "{ad} su kaçağı tespiti"),
+}
+# hizmet hub description'ları (hedef kelime = hub başlığının ilk bölümü, 2 kez)
+META_HUB = {
+ "tikali-gider-acma":        "Tıkalı lavabo, mutfak ve banyo gideri açma: Kocaeli'de 7/24, kırmadan, makineyle. Evye, duş ve küvette tıkalı lavabo ve banyo gideri açma için {tel}",
+ "tuvalet-tikanikligi-acma": "Kocaeli tuvalet tıkanıklığı açma servisi klozeti sökmeden, kırmadan çalışır. Klozet ve alaturkada Kocaeli tuvalet tıkanıklığı açma için 7/24: {tel}",
+ "rogar-temizleme":          "Kocaeli rögar temizleme ve rögar açma: taşan rögarı açıyor, hattı yüksek basınçlı suyla yıkıyoruz. Kocaeli rögar temizleme servisi 7/24: {tel}",
+ "kamerali-goruntuleme":     "Kocaeli kameralı gider görüntüleme ile tıkanıklığın yerini ve borunun durumunu kırmadan görüyoruz. Kocaeli kameralı gider görüntüleme 7/24: {tel}",
+ "su-kacagi-tespiti":        "Kırmadan su kaçağı tespiti: duvar ya da zemindeki kaçağı görüntülü cihazla buluyor, tamir ediyoruz. Kocaeli'de kırmadan su kaçağı tespiti 7/24: {tel}",
+}
 
 def ilce_yolu(i, h=None): return f"{i['slug']}-{h['slug']}/" if h else f"{i['slug']}-gider-acma/"
 def hiz_yolu(h): return f"{h['slug']}/"
@@ -638,7 +662,8 @@ def ilce_hizmet_sayfasi(i, h):
     sss = [sss_tum[0]] + karistir(sss_tum[1:], s, hs, "s")[:3]
     kir_html, kir_ld = kirinti([("Anasayfa", ""), (f"{i['ad']} Gider Açma", ilce_yolu(i)), (h["ad"], None)])
     baslik = h["title"].format(ad=i["ad"])
-    aciklama = f"{i['ad']} {kisa}: {h['ozet']} 7/24, ortalama 30 dakikada adreste, ödeme iş bitince. {S['tel_goster']}"
+    _mk, _mo, _ms = (x.format(ad=i["ad"]) for x in META_ILCE_HIZMET[hs])
+    aciklama = sigdir(f"{_mk}: {_mo}. {_ms} 7/24: {S['tel_goster']}", f"{_mk}: {_mo}. {_mk} 7/24: {S['tel_goster']}")
     sema = [sema_hizmet(H1, h["ad"], i, yol), sema_sss(sss), kir_ld]
     diger = [x for x in D.HIZMETLER if x["slug"] != hs]
     kopru_hiz = HIZ["kamerali-goruntuleme"] if hs != "kamerali-goruntuleme" else HIZ["tikali-gider-acma"]
@@ -718,11 +743,11 @@ def ilce_sayfasi(i):
     ]
     kir_html, kir_ld = kirinti([("Anasayfa", ""), ("Hizmet Bölgeleri", "hizmet-bolgeleri/"), (f"{i['ad']} Gider Açma", None)])
     baslik = f"{i['ad']} Gider Açma Servisi | Tıkanıklık, Tuvalet, Rögar · 7/24"
-    aciklama = (f"{i['ad']} gider açma servisi: tıkalı gider, tuvalet tıkanıklığı, rögar temizleme, kameralı görüntüleme. "
-                f"7/24, ortalama 30 dakikada adreste, ödeme iş bitince. {S['tel_goster']}")
+    aciklama = sigdir(f"{i['ad']} gider açma servisi 7/24: tıkalı gider, tuvalet tıkanıklığı, rögar ve kameralı görüntüleme. "
+                      f"{i['ad']} gider açma servisi için {S['tel_goster']}")
     hizmetler = "".join(
         f'<div class="hsatir"><span class="hsatir-ik">{svg(h["ikon"])}</span><div><h3><a href="{ic(ilce_yolu(i, h))}">{e(h["h1"].format(ad=i["ad"]))}</a></h3>'
-        f'<p>{e(IM["yerel"][h["slug"]].split(". ")[0])}. <a href="{ic(ilce_yolu(i, h))}">Devamını okuyun {svg("ok")}</a></p></div></div>'
+        f'<p>{e(IM["yerel"][h["slug"]].split(". ")[0])}. <a href="{ic(ilce_yolu(i, h))}">{e(i["ad"])} {e(kucuk(h["kisa"]))} ayrıntıları {svg("ok")}</a></p></div></div>'
         for h in D.HIZMETLER)
     komsu = "".join(f'<li><a href="{ic(ilce_yolu(ILCE[k]))}">{e(ILCE[k]["ad"])} gider açma servisi</a></li>' for k in i["komsu"])
     adres = ""
@@ -788,10 +813,10 @@ def hizmet_sayfasi(h):
     Y = lambda t: t.format(ad="Kocaeli", loc="'de", dat="'ye", gen="'nin", abl="'den", kisa=kisa, ozet=h["ozet"])
     sss = [(Y(q), c) for q, c in h["sss"]] + [("Ücreti ne zaman ödüyorum?", ODEME_KISA + " Fiyatı ise usta yerinde gördükten sonra, işe başlamadan söylüyor.")]
     kir_html, kir_ld = kirinti([("Anasayfa", ""), (h["ad"], None)])
-    aciklama = f"{h['hub_h1']}: {h['ozet']} Kocaeli'nin 7 ilçesinde 7/24, ödeme iş bitince. {S['tel_goster']}"
+    aciklama = sigdir(META_HUB[hs].format(tel=S["tel_goster"]))
     ilceler = "".join(
         f'<div class="hsatir"><span class="hsatir-ik">{svg("konum")}</span><div><h3><a href="{ic(ilce_yolu(i, h))}">{e(h["h1"].format(ad=i["ad"]))}</a></h3>'
-        f'<p>{e(IC.ILCE_METIN[i["slug"]]["yerel"][hs].split(". ")[0])}. <a href="{ic(ilce_yolu(i, h))}">Devamını okuyun {svg("ok")}</a></p></div></div>'
+        f'<p>{e(IC.ILCE_METIN[i["slug"]]["yerel"][hs].split(". ")[0])}. <a href="{ic(ilce_yolu(i, h))}">{e(i["ad"])} {e(kucuk(h["kisa"]))} ayrıntıları {svg("ok")}</a></p></div></div>'
         for i in ILCE_SIRALI)
     diger = "".join(kart_hizmet(x) for x in D.HIZMETLER if x["slug"] != hs)
     sema = [sema_hizmet(h["hub_h1"], h["ad"], None, yol), sema_sss(sss), kir_ld]
@@ -908,8 +933,8 @@ def anasayfa():
                  ("Ofisimiz Başiskele'de", "Adresi belli bir firmayız: Kılıçarslan Mah. Hürriyet Cad. No:1, Başiskele/Kocaeli. Yolunuz düşerse uğrayabilirsiniz.")]
     ilce_bag = ", ".join(f'<a href="{ic(ilce_yolu(i))}">{e(i["ad"])}</a>' for i in ILCE_SIRALI)
     return head("Kocaeli Tıkalı Gider Açma | 7/24 Acil Tıkanıklık Açma Servisi",
-                "Kocaeli tıkalı gider açma: tuvalet tıkanıklığı, rögar temizleme, kameralı görüntüleme. 7/24 acil servis, "
-                f"kırmadan, ödeme iş bitince. Servis numarası {S['tel_goster']}", "", sema) + ust() + f"""
+                sigdir("Kocaeli tıkalı gider açma servisi 7/24 açık: tuvalet tıkanıklığı, rögar temizleme, kameralı görüntüleme. "
+                       f"Kocaeli tıkalı gider açma için {S['tel_goster']}"), "", sema) + ust() + f"""
 {ana_hero(kam)}
 <div class="kap">{guven()}</div>
 <div class="kap govde">
@@ -1007,10 +1032,10 @@ def rehber_sayfasi(r):
 def rehber_ana():
     k = "".join(f"""<section class="blok rehber-ozet"><h2><a href="{ic(r['slug'] + '/')}">{e(r['h1'])}</a></h2>{P(r['ozet'])}
   <ul class="ag-liste">{''.join(f'<li>{e(b)}</li>' for b, _ in r['bolum'][:4])}</ul>
-  <p><a class="metin-bag" href="{ic(r['slug'] + '/')}">Yazının tamamını okuyun {svg('ok')}</a></p></section>""" for r in IC.REHBER)
+  <p><a class="metin-bag" href="{ic(r['slug'] + '/')}">{e(re.split(r"[?:]", r['h1'])[0])} yazısının tamamı {svg('ok')}</a></p></section>""" for r in IC.REHBER)
     govde = f'<p class="blok-giris">{e(IC.REHBER_GIRIS)}</p>{k}{uzmanlik()}{usta_dikkat()}'
     return basit("Tıkanıklık Rehberi | Lavabo, Tuvalet, Gider Açma Soruları",
-                 "Lavabo ve tuvalet tıkanırsa ne yapmalı, tıkalı gideri kendiniz açabilir misiniz, gider açma aparatı nereden alınır? Ustadan dürüst cevaplar.",
+                 sigdir("Tıkanıklık rehberi: lavabo ve tuvalet tıkanırsa ne yapmalı, gider açma aparatı nereden alınır. Ustadan dürüst cevaplarla tıkanıklık rehberi yazıları."),
                  "rehber/", "Tıkanıklık Rehberi", govde, "rehber")
 
 def hakkimizda():
@@ -1018,7 +1043,7 @@ def hakkimizda():
     govde = (f'<div class="hakkimizda-g">{gorsel("kocaeli-tikali-gider-acma-servisi", "Gider açma ekipmanının taşındığı servis aracımız", boy="(min-width:980px) 420px, 100vw")}</div>'
              + k + usta_dikkat() + konum_blok())
     return basit("Hakkımızda | Kocaeli Tıkalı Gider Açma · Başiskele",
-                 "Kocaeli Tıkalı Gider Açma: yılların tecrübesiyle kırmadan tıkanıklık açma, ödeme iş bitince. Ofis: Kılıçarslan Mah. Hürriyet Cad. No:1, Başiskele.",
+                 sigdir("Kocaeli Tıkalı Gider Açma hakkımızda sayfası: yılların tecrübesiyle kırmadan tıkanıklık açıyoruz. Hakkımızda bilgi ve Başiskele'deki ofis adresimiz burada."),
                  "hakkimizda/", "Hakkımızda", govde, "hakkimizda")
 
 
@@ -1094,6 +1119,31 @@ def mah_ne_yapiyoruz(m, k, i, h):
 
 BEL_H2 = "{Mloc} belediyeyi ya da İSU'yu ne zaman aramalısınız?"
 
+def mah_aciklama(m, k, i, uzak):
+    """Mahalle sayfası description'ı: hedef kelime (H1'deki ifade) 2 kez, ≤160; sığarsa ofise uzaklık da yazılır."""
+    tel = S["tel_goster"]; tip = k[4]
+    if k[0] == "en-yakin-su-tesisatcisi":
+        K = f"{m['tam']}{m['ek'][1]} {k[2]}"; km = "aynı mahallede" if m["km"] < 1 else f"~{km_yazi(m['km'])} km uzakta"
+        return sigdir(f"{K} arıyorsanız ofisimiz {km}, 7/24 geliyoruz. {i['ad']} {K} için {tel}",
+                      f"{i['ad']} {K}: ofisimiz {km}, 7/24 açığız. {K} için {tel}",
+                      f"{i['ad']} {K} 7/24 açık. {K} için {tel}",
+                      f"{i['ad']} {K} 7/24. {K}: {tel}")   # ilçe adı HER adayda: aynı adlı mahalleler (Karadenizliler) çakışmasın
+    K = f"{i['ad']} {m['ad']} {k[2]}"
+    if tip == "su":
+        return sigdir(f"{K} olarak tıkalı gider, tuvalet, rögar ve su kaçağı için 7/24 geliyoruz. {uzak} {K} için {tel}",
+                      f"{K} olarak tıkalı gider, tuvalet, rögar ve su kaçağı için 7/24 geliyoruz. {K} için {tel}",
+                      f"{K} olarak tıkalı gider ve su kaçağı için 7/24 geliyoruz. {K} için {tel}",
+                      f"{K} 7/24 açık. {K} için {tel}")
+    if tip in ("acil", "usta"):
+        return sigdir(f"{K} olarak 7/24 açığız; kırmadan çalışıyor, fiyatı işe başlamadan söylüyoruz. {uzak} {K} için {tel}",
+                      f"{K} olarak 7/24 açığız; kırmadan çalışıyor, fiyatı işe başlamadan söylüyoruz. {K} için {tel}",
+                      f"{K} olarak 7/24 açığız, fiyatı işe başlamadan söylüyoruz. {K} için {tel}",
+                      f"{K} 7/24 açık. {K} için {tel}")
+    return sigdir(f"{K} için 7/24 açığız; kırmadan çalışıyor, fiyatı işe başlamadan söylüyoruz. {uzak} {K} servisi: {tel}",
+                  f"{K} için 7/24 açığız; kırmadan çalışıyor, fiyatı işe başlamadan söylüyoruz. {K} servisi: {tel}",
+                  f"{K} için 7/24 açığız, fiyatı işe başlamadan söylüyoruz. {K} servisi: {tel}",
+                  f"{K} için 7/24 açığız. {K} servisi: {tel}")
+
 def mahalle_sayfasi(m, k):
     i = ILCE[m["ilce"]]; h = HIZ[k[3]]; tip = k[4]; t = (m["ilce"], m["slug"], k[0])
     Y = lambda x: mah_yer(x, m, k)
@@ -1101,12 +1151,7 @@ def mahalle_sayfasi(m, k):
     baslik = f"{H1} | 7/24" if k[0] != "en-yakin-su-tesisatcisi" else f"{H1} | {i['ad']}"
     if len(baslik) > 70: baslik = H1
     uzak = "Ofisimiz bu mahallede." if m["km"] < 1 else f"Ofisimize ~{km_yazi(m['km'])} km."
-    if tip == "su":
-        aciklama = (f"{i['ad']} {m['tam']} {k[2]}: tıkalı gider, tuvalet, rögar ve su kaçağı için 7/24. "
-                    f"Kaçağı kırmadan bulup tamir ediyoruz. {uzak} {S['tel_goster']}")
-    else:
-        aciklama = (f"{i['ad']} {m['tam']} {k[2]}: 7/24, kırmadan, fiyat işe başlamadan, ödeme iş bitince. "
-                    f"{uzak} {S['tel_goster']}")
+    aciklama = mah_aciklama(m, k, i, uzak)
     arazi = next(x for x in MM.ARAZI if m["rakim"] < x[0])
     nedenler = karistir(IC.HIZMET_METIN[h["slug"]]["nedenler"], *t)[:2]
     etken = karistir(FIYAT_ETKEN[h["slug"]], *t)[:2]
@@ -1204,7 +1249,7 @@ def mahalle_dizini(i):
     kir_html, kir_ld = kirinti([("Anasayfa", ""), (f"{i['ad']} Gider Açma", ilce_yolu(i)), (f"{i['ad']} Mahalleleri", None)])
     h1 = f"{i['ad']} Mahalleleri: Gider Açma ve Tıkanıklık Servisi"
     return head(f"{i['ad']} Mahalleleri | Gider Açma, Tıkanıklık Açma · 7/24",
-                f"{ek(i, 'gen')} {len(ml)} mahallesinde 7/24 gider ve tıkanıklık açma: mahallenizi seçin, ofisimize uzaklığı ve hizmet sayfalarını görün.",
+                sigdir(f"{i['ad']} mahalleleri için 7/24 gider ve tıkanıklık açma. {i['ad']} mahalleleri listesinde {len(ml)} mahallenin ofisimize uzaklığı ve hizmet sayfaları var."),
                 yol, [kir_ld], tarih=MM.TARIH) + ust() + f"""
 <section class="hero {HK} hero-dar"><div class="kap"><div class="hero-metin">{kir_html}<h1>{e(h1)}</h1></div></div></section>
 <div class="kap govde">{govde}</div>
@@ -1229,7 +1274,7 @@ def bolgeler():
     govde = (f'<p class="blok-giris">Kocaeli\'de {len(D.ILCELER)} ilçeye 7/24 servis veriyoruz. Merkezimiz Başiskele\'de; '
              f'ekiplerimiz adrese ortalama 30 dakikada ulaşıyor.</p>{kocaeli_harita()}<div class="bolge-izgara">{"".join(satir)}</div>')
     return basit("Hizmet Bölgeleri | Kocaeli Tıkalı Gider Açma · 7 İlçe",
-                 "Kocaeli Tıkalı Gider Açma'nın hizmet verdiği ilçeler: İzmit, Başiskele, Gölcük, Derince, Körfez, Kartepe, Karamürsel.",
+                 sigdir("Kocaeli Tıkalı Gider Açma hizmet bölgeleri: İzmit, Başiskele, Gölcük, Derince, Körfez, Kartepe, Karamürsel. Hizmet bölgeleri içinde 7/24 servis veriyoruz."),
                  "hizmet-bolgeleri/", "Hizmet Bölgeleri", govde, "bolge")
 
 def iletisim():
@@ -1241,7 +1286,8 @@ def iletisim():
 </section>
 {konum_blok()}"""
     return basit(f"İletişim | Kocaeli Tıkalı Gider Açma · {S['tel_goster']}",
-                 f"Kocaeli Tıkalı Gider Açma iletişim: {S['tel_goster']}, WhatsApp, 7/24. Adres: {S['adres']}.",
+                 sigdir(f"Kocaeli Tıkalı Gider Açma iletişim bilgileri: {S['tel_goster']}, WhatsApp, 7/24. İletişim adresi: {S['adres']}.",
+                        f"Kocaeli Tıkalı Gider Açma iletişim: {S['tel_goster']}, WhatsApp, 7/24. İletişim adresi: {S['adres']}."),
                  "iletisim/", "İletişim", govde, "iletisim")
 
 def gizlilik():
@@ -1255,7 +1301,7 @@ def gizlilik():
 <h2>Çerezler ve ölçüm</h2>{p(olcum)}
 <h2>Haklarınız</h2>{p("6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamındaki haklarınızla ilgili talepleriniz için " + S["tel_goster"] + " numarasından ya da " + S["adres"] + " adresinden bize ulaşabilirsiniz.")}
 </section>"""
-    return basit("Gizlilik Politikası | Kocaeli Tıkalı Gider Açma", "Kocaeli Tıkalı Gider Açma gizlilik politikası ve çerez bilgilendirmesi.",
+    return basit("Gizlilik Politikası | Kocaeli Tıkalı Gider Açma", sigdir(f"Kocaeli Tıkalı Gider Açma gizlilik politikası: kişisel veriler, çerezler ve ölçüm. Gizlilik politikası kapsamındaki haklarınız için {S['tel_goster']}"),
                  "gizlilik-politikasi/", "Gizlilik Politikası", govde)
 
 def hata404():
@@ -1271,8 +1317,6 @@ def yaz(yol, icerik):
     with open(hedef, "w", encoding="utf-8") as f: f.write(icerik)
 
 def sayfa(yol, uretici, *arg):
-    global ONEK
-    ONEK = "../" * yol.count("/")
     yaz(yol, uretici(*arg))
     return yol
 
@@ -1284,7 +1328,6 @@ def temizle():
             shutil.rmtree(tam)
 
 def main():
-    global ONEK
     temizle()
     yollar = [sayfa("", anasayfa)]
     for h in D.HIZMETLER: yollar.append(sayfa(hiz_yolu(h), hizmet_sayfasi, h))
@@ -1300,9 +1343,8 @@ def main():
     for r in IC.REHBER: yollar.append(sayfa(r["slug"] + "/", rehber_sayfasi, r))
     yollar += [sayfa("hizmet-bolgeleri/", bolgeler), sayfa("hakkimizda/", hakkimizda), sayfa("iletisim/", iletisim),
                sayfa("gizlilik-politikasi/", gizlilik)]
-    ONEK = "/"
     yaz("404.html", hata404())
-    sm = "".join(f"<url><loc>{ALAN}/{y}</loc><lastmod>{GUNCEL}</lastmod></url>" for y in yollar if y != "gizlilik-politikasi/")
+    sm = "".join(f"<url><loc>{ALAN}/{y}</loc><lastmod>{GUNCEL}</lastmod></url>" for y in yollar)
     sm += "".join(f"<url><loc>{ALAN}/{y}</loc><lastmod>{MM.TARIH}</lastmod></url>" for y in mah_yollar)
     yaz("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
     yaz("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {ALAN}/sitemap.xml\n")

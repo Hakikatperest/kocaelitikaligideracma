@@ -195,7 +195,7 @@ REHBER = [
  {"slug": "lavabo-tikanirsa-ne-yapmali", "ikon": "damla", "gorsel": ("tikali-gider-acma-servisi", "Lavabo giderinden çıkarılan saç ve tortu birikintisi"),
   "h1": "Lavabo Tıkanırsa Ne Yapmalı? Evde Açmanın Yolları",
   "title": "Lavabo Tıkanırsa Ne Yapmalı? Kendiniz Açmanın Yolları | Rehber",
-  "aciklama": "Lavabo tıkanırsa ne yapmak lazım, tıkalı gideri kendiniz açabilir misiniz, lavabo açmanın en kolay yolu nedir? Ustadan dürüst cevaplar.",
+  "aciklama": "Lavabo tıkanırsa ne yapmalı: ilk 5 dakika, kendiniz açmanın yolları, karbonat ve sirke. Lavabo tıkanırsa ne zaman usta çağırmanız gerektiğini anlatıyoruz.",
   "ozet": "Lavabonuz tıkandı ve hemen usta çağırmak istemiyorsunuz; çok da haklısınız :) Basit tıkanıklıkların çoğunu evde kendiniz açabilirsiniz. Bu yazıda ilk 5 dakikada ne yapmanız gerektiğini, en kolay yöntemden başlayarak neleri deneyebileceğinizi ve hangi noktada artık usta çağırmanız gerektiğini dürüstçe anlattık.",
   "hizmet": "tikali-gider-acma",
   "bolum": [
@@ -244,7 +244,7 @@ REHBER = [
  {"slug": "tuvalet-tikanirsa-ne-yapmali", "ikon": "klozet", "gorsel": ("tuvalet-tikanikligi", "Tıkanan tuvaletten taşan suyun banyo zeminine yayılması"),
   "h1": "Tuvalet Tıkanırsa Ne Yapmalı? Klozet ve Alaturka Tuvalet Rehberi",
   "title": "Tuvalet Tıkanırsa Ne Yapmalı? Klozet ve Alaturka Tuvalet | Rehber",
-  "aciklama": "Tuvalet tıkanırsa ne yapmak lazım, klozet tıkanıklığını kendiniz açabilir misiniz, alaturka tuvalet tıkanıklığı nasıl gider? Adım adım rehber.",
+  "aciklama": "Tuvalet tıkanırsa ne yapmalı: klozet ve alaturka tuvalet için adım adım rehber. Tuvalet tıkanırsa ilk yapılacaklar ve ne zaman usta çağırmanız gerektiği.",
   "ozet": "Tuvalet tıkanınca panik olmak çok normal; ama ilk birkaç dakikada doğru şeyi yaparsanız hem taşmayı önlersiniz hem de çoğu zaman sorunu kendiniz çözersiniz. Klozet ve alaturka tuvalet için ayrı ayrı anlattık.",
   "hizmet": "tuvalet-tikanikligi-acma",
   "bolum": [
@@ -286,7 +286,7 @@ REHBER = [
  {"slug": "gider-acma-aparati", "ikon": "anahtar", "gorsel": ("kocaeli-gider-acma", "Banyoda kullanılan elektrikli gider açma makinesi"),
   "h1": "Gider Açma Aparatı: Çeşitleri, Nereden Satın Alınır, Nasıl Kullanılır?",
   "title": "Gider Açma Aparatı Nereden Satın Alınır? Çeşitleri ve Kullanımı",
-  "aciklama": "Gider açma aparatı nereden satın alınır, hangi aparat hangi tıkanıklıkta işe yarar, nasıl kullanılır? Pompa, spiral ve şerit aparatlar için rehber.",
+  "aciklama": "Gider açma aparatı çeşitleri, nereden satın alınacağı ve nasıl kullanılacağı. Pompa, spiral ve şerit gider açma aparatı hangi tıkanıklıkta işe yarar, okuyun.",
   "ozet": "Evde bir gider açma aparatı bulundurmak mantıklı; küçük tıkanıklıkları usta çağırmadan çözersiniz. Hangi aparatın ne işe yaradığını, nereden alabileceğinizi ve nasıl kullanmanız gerektiğini anlattık. Bir not: biz aparat satmıyoruz :) Bu yazı tamamen bilgi amaçlı.",
   "hizmet": "tikali-gider-acma",
   "bolum": [

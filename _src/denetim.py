@@ -41,7 +41,7 @@ for yol, s in sayfalar.items():
     for href in re.findall(r'href="([^"#]+)', s):
         if href.startswith(("http", "tel:", "mailto:")): continue
         h = href.split("?")[0]
-        if yol == "404.html":
+        if yol == "404.html" or h.startswith("/"):   # kök-göreli (2026-12-22'den beri tüm iç linkler böyle)
             hedef = h.lstrip("/")
         else:
             hedef = os.path.normpath(os.path.join(os.path.dirname(yol), h))
